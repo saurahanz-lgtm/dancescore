@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isStaff() {
+      return request.auth.token.role in ['super_admin', 'admin', 'staff'];
+    }
+
+    match /competitions/{competitionId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    match /athletes/{athleteId}/{allPaths=**} {
+      allow read: if signedIn();
+      allow write: if isStaff();
+    }
+
+    match /private/{allPaths=**} {
+      allow read, write: if isStaff();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#175da8">
+  <title>DanceScore Prototype</title>
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">DS</div>
+        <div>
+          <strong>DanceScore</strong>
+          <span>Competition system</span>
+        </div>
+      </div>
+      <nav class="role-switcher" aria-label="Prototype role">
+        <button class="role-button active" data-role="admin">Admin</button>
+        <button class="role-button" data-role="judge">Judge</button>
+        <button class="role-button" data-role="viewer">Viewer</button>
+      </nav>
+      <nav class="side-nav" id="sideNav" aria-label="Main navigation"></nav>
+      <div class="sidebar-user">
+        <div class="avatar" id="avatar">AM</div>
+        <div>
+          <strong id="userName">Alex Morgan</strong>
+          <span id="userRole">Administrator</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuButton" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="topbar-title">
+          <strong id="topbarTitle">Dashboard</strong>
+          <span id="topbarSubtitle">Metro Ballroom Open 2026</span>
+        </div>
+        <button class="icon-button notification-button" aria-label="Notifications">
+          <span class="notification-dot"></span>
+          <span aria-hidden="true">●</span>
+        </button>
+      </header>
+      <div class="offline-banner" id="offlineBanner" hidden>
+        You are offline. Changes are saved locally and will synchronize when connected.
+      </div>
+      <section class="page" id="page" aria-live="polite"></section>
+    </main>
+  </div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+  <script src="./firebase-config.runtime.js" onerror="window.FIREBASE_CONFIG = null"></script>
+  <script src="./src/firebase-config.js"></script>
+  <script src="./src/offline-store.js"></script>
+  <script src="./src/auth.service.js"></script>
+  <script src="./src/competition.service.js"></script>
+  <script src="./src/judge.service.js"></script>
+  <script src="./src/qr.service.js"></script>
+  <script src="./src/viewer.service.js"></script>
+  <script src="./src/app.js"></script>
+</body>
+</html>

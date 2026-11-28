@@ -1,0 +1,151 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function role() {
+      return signedIn() && request.auth.token.role != null
+        ? request.auth.token.role
+        : '';
+    }
+
+    function isAdmin() {
+      return role() in ['super_admin', 'admin'];
+    }
+
+    function isStaff() {
+      return role() in ['super_admin', 'admin', 'staff'];
+    }
+
+    function isJudge() {
+      return role() in ['super_admin', 'admin', 'judge'];
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /athletes/{athleteId} {
+      allow read: if signedIn();
+      allow create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    match /couples/{coupleId} {
+      allow read: if signedIn();
+      allow create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    match /coupleRegistrations/{registrationId} {
+      allow read: if signedIn();
+      allow create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    match /competitions/{competitionId} {
+      allow read: if isStaff()
+        || (resource.data.visibility == 'public' && resource.data.status == 'completed');
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
+
+      match /categories/{categoryId} {
+        allow read: if signedIn() || get(/databases/$(database)/documents/competitions/$(competitionId)).data.visibility == 'public';
+        allow write: if isAdmin();
+      }
+
+      match /rounds/{roundId} {
+        allow read: if isAdmin()
+          || isJudge()
+          || (get(/databases/$(database)/documents/competitions/$(competitionId)).data.visibility == 'public'
+              && resource.data.status == 'published');
+        allow create, update: if isAdmin();
+        allow delete: if isAdmin();
+
+        match /couples/{roundCoupleId} {
+          allow read: if signedIn();
+          allow write: if isAdmin();
+        }
+
+        match /judgeAssignments/{assignmentId} {
+          allow read: if isAdmin()
+            || (isJudge() && assignmentId == request.auth.uid);
+          allow write: if isAdmin();
+        }
+
+        match /recallSubmissions/{submissionId} {
+          allow read: if isAdmin()
+            || (isJudge() && submissionId == request.auth.uid);
+          allow create: if isJudge()
+            && submissionId == request.auth.uid
+            && request.resource.data.submissionStatus == 'draft';
+          allow update: if false;
+          allow delete: if false;
+        }
+
+        match /finalRankingSubmissions/{submissionId} {
+          allow read: if isAdmin()
+            || (isJudge() && submissionId == request.auth.uid);
+          allow create: if isJudge()
+            && submissionId == request.auth.uid
+            && request.resource.data.submissionStatus == 'draft';
+          allow update: if false;
+          allow delete: if false;
+        }
+
+        match /componentScoreSubmissions/{submissionId} {
+          allow read: if isAdmin()
+            || (isJudge() && submissionId == request.auth.uid);
+          allow create: if isJudge()
+            && submissionId == request.auth.uid
+            && request.resource.data.submissionStatus == 'draft';
+          allow update: if false;
+          allow delete: if false;
+        }
+
+        match /results/{resultId} {
+          allow read: if isAdmin()
+            || (get(/databases/$(database)/documents/competitions/$(competitionId)).data.visibility == 'public'
+                && resource.data.resultStatus == 'published');
+          allow write: if false;
+        }
+      }
+
+      match /checkIns/{checkInId} {
+        allow read: if isStaff();
+        allow create: if isStaff();
+        allow update, delete: if false;
+      }
+    }
+
+    match /qrRecords/{qrId} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    match /offlineSyncLogs/{syncLogId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if signedIn();
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid);
+      allow delete: if false;
+    }
+
+    match /auditLogs/{auditLogId} {
+      allow read: if isAdmin();
+      allow create: if isStaff();
+      allow update, delete: if false;
+    }
+
+    match /configurations/{document=**} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+  }
+}
